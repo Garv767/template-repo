@@ -207,3 +207,48 @@ Follow this convention when syncing `.env` files to GitHub:
    - Do **not** set `environment: Local` on workflow jobs—running a workflow under an environment creates a `Local` entry in GitHub's **Deployments** UI, whereas repository secrets keep the Deployments UI clean and still mask values in workflow logs.
 3. **Update both places together:**
    - Whenever a variable used by a workflow changes, update it in **both** `Local` Environment Variables and Repository Secrets.
+
+---
+
+## Environment Variables & Secrets on GitHub
+
+Never commit `.env`, `.env.local`, or raw API keys to Git. Always keep `.env*` in `.gitignore` and commit a `.env.example` with empty placeholder keys.
+
+### Secrets vs. Variables
+- **Secrets** (`secrets.*`): Encrypted values for API keys, database URLs, and tokens (masked in logs).
+- **Variables** (`vars.*`): Non-sensitive configuration values such as `NODE_ENV`, public URLs, or feature flags.
+
+### 1. Via GitHub Web UI
+1. Open your repository on GitHub → **Settings** → **Secrets and variables** → **Actions**.
+2. Choose the **Secrets** tab (or **Variables** tab).
+3. Click **New repository secret** (or **New repository variable**), enter the `NAME` and `VALUE`, and save.
+   - For environment-specific values (e.g. `production`, `staging`), add them under **Settings** → **Environments**.
+
+### 2. Via GitHub CLI (`gh`)
+- **Set a single secret or variable:**
+  ```bash
+  gh secret set DATABASE_URL --body "postgres://..."
+  gh variable set NEXT_PUBLIC_API_BASE --body "/api"
+  ```
+- **Bulk-import from a local `.env` file:**
+  ```bash
+  gh secret set -f .env.local
+  ```
+- **List configured secrets / variables:**
+  ```bash
+  gh secret list
+  gh variable list
+  ```
+
+### 3. Using Them in GitHub Actions (`.github/workflows/*.yml`)
+```yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build
+```
