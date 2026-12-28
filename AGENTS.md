@@ -252,17 +252,3 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci && npm run build
 ```
-
----
-
-## Launch Video (`/brag` → `/demo?portfolio`)
-
-Use the `/brag` skill to generate a 15–25s landscape (`1920x1080`) launch video for the project and wire it directly to `/demo?portfolio`:
-
-1. **Generate the video:** Run `/brag` in the project workspace (use `--format landscape` for portfolio card aspect ratio; optional `--tone polished` or `--no-music`).
-2. **Locate the output:** `/brag` renders `brag-output/brag.mp4` (or `brag-output-<timestamp>/brag.mp4`) with the best poster frame baked into frame 0.
-3. **Wire to `/demo?portfolio`:**
-   ```bash
-   cp brag-output/brag.mp4 public/demo.mp4
-   ```
-4. **Keep repo clean:** Add `brag-output*/` to `.gitignore` so intermediate composition/render artifacts aren't committed, and commit only `public/demo.mp4` (along with your `/demo?portfolio` route/rewrite).
