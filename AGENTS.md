@@ -193,6 +193,7 @@ When generating a demo/launch video for a project in this workspace:
   - Generate a lightweight **highlight GIF** (`brag-output/brag-preview.gif`, ~300–500 KB, starting directly on the UI with no dark intro delay) and embed it in `README.md` linked to the raw `.mp4` so it auto-plays immediately on GitHub.
   - Copy `brag.mp4` to `public/demo.mp4` (or `public/demo/brag.mp4`) if wiring `/demo?portfolio` and/or the webapp's demo page (with `controlsList="nodownload"` and `disablePictureInPicture`).
   - Keep intermediate build files (`brag-output/work/`) out of git via `.gitignore`.
+  - **Do not commit brag video deliverables (`brag-output/`, `public/demo.mp4`, or README/vercel demo embeds) until the user explicitly reviews and finalizes the video.**
 
 ---
 
