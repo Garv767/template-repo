@@ -260,3 +260,63 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci && npm run build
 ```
+
+---
+
+## Design, UI/UX Polish & Micro-Interactions
+
+Apply these standards to every frontend/UI implementation so interfaces feel intentional, cohesive, and production-grade rather than generic:
+
+### Visual Craft & Anti-Generic Defaults
+- **Alignment & Layout:** Align elements to a strict 2–3 edge grid. Prevent horizontal overflow (`no side scroll`) and mobile layout shifts/CLS (reserve media dimensions, avoid late-loading layout jumps).
+- **Color & Contrast:** Stick to the project's existing palette and use **one consistent gray temperature** across all neutrals. Ensure readable text contrast on every surface, and tint colored shadows with the element's own hue.
+- **Typography:** Avoid thin font weights on small text. Enable slashed zeros (`slashed-zero` / `tabular-nums`) in code and numeric UI. Use hanging punctuation on pull quotes.
+- **Buttons & Controls:** Keep button labels on a single line (`whitespace-nowrap`). Explain errors in plain text (never rely on red color alone) with clear recovery/retry actions.
+- **Gradients & Transitions:** Use smooth multi-stop gradients to prevent banding. When overlapping elements fade out, fade them as a single composited group. Keep animations smooth (`60fps`, GPU-composited) or omit them, and always respect `prefers-reduced-motion`.
+- **Accessibility & Metadata:** Never strip `:focus-visible` outlines on Tab; support full keyboard navigation and restore focus when closing dialogs. Give every page a proper `<title>` and social preview image.
+
+### Tactile Micro-Interactions
+When building interactive controls, prefer physics-inspired, responsive feedback:
+- **Toggle squash:** Stretch the knob during slide, then settle round.
+- **Hold-to-confirm:** For destructive actions (e.g., delete), drain progress back if released early.
+- **Magnetic button:** Subtle cursor-tracking lean on the button, with the label leaning slightly further.
+- **Tab pill glide:** Animate the active pill's leading edge first, with the trailing edge catching up.
+- **Skeleton handoff:** Reveal loaded content through the shimmer smoothly with no hard swap.
+- **Button-to-progress:** Morph action buttons into an inline progress bar and back upon completion.
+- **Origin-aware menus:** Grow popovers/menus from the trigger button's origin.
+- **Search expand:** Unroll the search icon into an input field while sliding adjacent controls aside.
+- **Velocity tilt:** Tilt draggable elements proportionally to drag velocity.
+- **Liquid state feedback:** Use fluid fill-and-settle animations for stateful reactions (e.g., likes/favorites) and crisp click feedback.
+
+---
+
+## Production Readiness & Scalability Standards
+
+Apply these engineering practices across backend, database, infrastructure, and product UX when building or hardening applications:
+
+### 1. Performance (`Make It Fast`)
+- **Caching & Edge:** Serve static/public pages via CDN/edge caching; configure browser caching with `ETag`s; use Redis for hot reads, request coalescing for identical concurrent reads, and write-behind caching for frequent writes.
+- **Database & Queries:** Add targeted indexes, use connection pooling, eliminate N+1 queries, inspect slow queries with `EXPLAIN ANALYZE`, and batch database writes.
+- **Network & Payloads:** Enable Brotli compression and HTTP/3; run independent API calls in parallel; cancel stale in-flight requests (`AbortController`); debounce search inputs; prevent duplicate submissions; and paginate results (preferring cursor pagination for deep sets).
+- **Frontend Loading:** Use code splitting, lazy-load offscreen images, prioritize hero images, convert photos to WebP/AVIF, preload key fonts to prevent FOUT/CLS, and apply virtual scrolling to large lists.
+
+### 2. Security (`Make It Secure`)
+- **Auth & Sessions:** Support Passkeys/WebAuthn and 2FA; hash passwords with Argon2id; use stateless or centrally revocable sessions (invalidate all sessions on password change); rotate refresh tokens; enforce single-use reset links; set `HttpOnly`, `Secure`, `SameSite` cookies; and return uniform login errors to prevent account enumeration.
+- **API, Input & Transport:** Validate all inputs server-side (e.g., Zod); use parameterized queries to prevent SQL injection; enforce CSRF protection, strict CORS allowlists, CSP headers, and HTTPS everywhere; block SSRF on user-supplied URLs; place WAF, DDoS protection, bot detection, and admin access gateways in front of sensitive routes.
+- **Data, Files & Secrets:** Never expose API keys to the client; store secrets in a secrets manager, encrypt sensitive fields at rest, rotate encryption keys, enforce Row-Level Security (RLS) and least-privilege service permissions, redact credentials/tokens from logs, and maintain tamper-proof audit logs.
+- **Uploads & Supply Chain:** Validate upload MIME types/sizes, scan uploads for malware, serve private files via expiring signed URLs, verify webhook signatures + timestamps/event IDs to prevent replay attacks, run SAST/DAST/secret scanning in CI, maintain an SBOM with automated dependency updates, sign container images, and use mTLS between internal services.
+
+### 3. Scalability (`Make It Scalable`)
+- **Traffic & Architecture:** Use load balancing, auto-scaling, an API gateway, BFFs (Backend for Frontend) tailored to web/mobile payloads, rate limiting, and explicit API versioning.
+- **Data Layer:** Separate reads and writes (read replicas / CQRS), partition large tables, shard databases when single-node limits are reached, and offload binary/media files to object storage.
+- **Async & Concurrency:** Offload heavy work to background queues with bounded worker concurrency and backpressure; use distributed locks to prevent duplicate job execution, a transactional outbox for reliable event publishing, and WebSocket/pub-sub broadcasting across server instances.
+
+### 4. Reliability & Operations (`Make It Reliable`)
+- **Resilience:** Configure API timeouts, retries with exponential backoff, circuit breakers, idempotency keys (especially for payments/mutations), cache stampede protection, bulkhead isolation, dead letter queues, priority queues, React error boundaries, and graceful degradation.
+- **Deployments & Migrations:** Validate in staging first; use zero-downtime / blue-green deployments with automated rollbacks, feature flags, and versioned expand-contract database migrations.
+- **Observability & Recovery:** Emit structured JSON logs with request ID tracing; configure error tracking, uptime alerts, queue lag monitoring, synthetic checks, and health checks; run API contract tests, load tests, and chaos tests; automate daily backups, data archival, materialized views, and payment/order reconciliation; and define SLOs/error budgets, RTO/RPO targets, service discovery, and regular disaster drills.
+
+### 5. Premium UX (`Make It Premium` & `Make It Look Good`)
+- **Core States & Controls:** Provide dark mode, shared design tokens, optimistic UI, toast notifications, helpful empty states, clear inline form validation, tooltips on icon buttons, and explanations for why disabled buttons are locked.
+- **User Safety & Workflows:** Warn on unsaved changes, provide undo actions, autosave drafts, expose version history, break long forms into multi-step flows, use progressive disclosure for advanced options, guide new users with onboarding, and support bulk select/actions.
+- **Navigation & Personalization:** Include breadcrumbs, preserve scroll position on back navigation, make filter states deep-linkable, offer `Ctrl+K` command palettes and faceted search, support saved table views and customizable dashboards, provide a notification inbox with granular preferences, localize dates/currencies/languages, support offline mode, and show live cursors/presence in collaborative views.
