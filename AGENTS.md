@@ -197,6 +197,13 @@ When generating a demo/launch video for a project in this workspace:
 
 ---
 
+## Git Commit Discipline
+
+- **Hold iterative work before committing/pushing:** Whenever completing work that may need visual or functional iterations (such as UI redesigns, brag videos, or demo assets), leave it uncommitted until the user explicitly reviews and approves it.
+- **Amend when revising the latest commit:** If the user asks to tweak or change something you implemented in the immediately preceding commit, stage the updates and use `git commit --amend` (and `git push --force-with-lease` if already pushed) instead of stacking a follow-up fix commit.
+
+---
+
 ## GitHub Environment Variables & Workflow Secrets
 
 Follow this convention when syncing `.env` files to GitHub:
